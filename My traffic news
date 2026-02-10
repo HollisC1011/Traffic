@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>香港即時交通資訊</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-900">
+    <div class="max-w-md mx-auto p-4">
+        <header class="mb-6">
+            <h1 class="text-2xl font-bold text-blue-600">🚗 香港交通助手</h1>
+            <p class="text-sm text-gray-500">最後更新: <span id="update-time">讀取中...</span></p>
+        </header>
+
+        <section class="bg-white rounded-lg shadow p-4 mb-4">
+            <h2 class="font-semibold border-b pb-2 mb-3">⚠️ 即時交通消息</h2>
+            <div id="traffic-news" class="space-y-3 text-sm">
+                正在獲取最新數據...
+            </div>
+        </section>
+
+        <section class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+            <h2 class="font-semibold text-yellow-700">💡 駕駛注意事項</h2>
+            <ul class="list-disc list-inside text-sm mt-2 text-yellow-800">
+                <li>出發前請檢查胎壓及油量。</li>
+                <li>注意路面濕滑，保持安全車距。</li>
+                <li>避免在駕駛時使用手機。</li>
+            </ul>
+        </section>
+    </div>
+
+    <script>
+        // 調用政府 API
+        async function fetchTraffic() {
+            try {
+                const response = await fetch('https://td-api.data.gov.hk/tis/v1/ntis/traffic-news/all');
+                const data = await response.json();
+                const newsContainer = document.getElementById('traffic-news');
+                const timeContainer = document.getElementById('update-time');
+                
+                timeContainer.innerText = new Date().toLocaleTimeString();
+                newsContainer.innerHTML = '';
+
+                if (data.length === 0) {
+                    newsContainer.innerHTML = '暫無重大交通事故。';
+                    return;
+                }
+
+                data.slice(0, 10).forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'border-b pb-2';
+                    div.innerHTML = `<p class="font-medium text-red-500">${item.msgTime}</p><p>${item.msgText}</p>`;
+                    newsContainer.appendChild(div);
+                });
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        fetchTraffic();
+        // 設定網頁開啟時每 30 分鐘自動刷新一次頁面數據
+        setInterval(fetchTraffic, 1800000);
+    </script>
+</body>
+</html>
